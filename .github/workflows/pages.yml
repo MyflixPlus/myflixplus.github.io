@@ -1,0 +1,39 @@
+# Serves the MyFlix pages (the myflix/ folder of the portfolio repo) at this address.
+name: Deploy MyFlix
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"  # once a day, to pick up changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the site source
+        uses: actions/checkout@v6
+        with:
+          repository: MazenxELGayar/MazenxELGayar.github.io
+          persist-credentials: false
+      - name: Take the MyFlix pages
+        run: mv myflix site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
